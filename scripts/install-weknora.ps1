@@ -3,14 +3,19 @@ param([string]$Archive)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $runtime = Join-Path $repo 'runtime'
-$target = Join-Path $runtime 'weknora-0.9.0-company-accounts'
-$expected = 'A62B5F64FA9859D8A387DD3768338A1BADB6EE678CD114DA6E77214F381949B2'
-$asset = 'Schanora-WeKnora-Lite-0.9.0-company-accounts-win-x64.zip'
-$url = "https://github.com/CHRISYU2233/Schanora-Republic/releases/download/weknora-lite-0.9.0-company-accounts-win-x64/$asset"
+$target = Join-Path $runtime 'weknora-0.9.0-schanora-0.9.0'
+$expected = '7BEBE8BF97D9C32C6CC05AD06DC66D488EFCEB0E161D176CA47AAE47076C4151'
+$asset = 'Schanora-Runtime-v0.9.0-win-x64.zip'
+$url = "https://github.com/CHRISYU2233/Schanora-Republic/releases/download/v0.9.0/$asset"
 
 if (Test-Path -LiteralPath $target) {
     if ((Test-Path -LiteralPath (Join-Path $target 'WeKnora-lite.exe') -PathType Leaf) -and
-        (Test-Path -LiteralPath (Join-Path $target 'SCHANORA-COMPANY-ACCOUNTS') -PathType Leaf)) {
+        (Test-Path -LiteralPath (Join-Path $target 'SCHANORA-COMPANY-ACCOUNTS') -PathType Leaf) -and
+        (Test-Path -LiteralPath (Join-Path $target 'SCHANORA-RELEASE') -PathType Leaf) -and
+        ((Get-Content -LiteralPath (Join-Path $target 'SCHANORA-RELEASE') -Raw).Trim() -eq '0.9.0') -and
+        (Test-Path -LiteralPath (Join-Path $target 'config/config.yaml') -PathType Leaf) -and
+        (Test-Path -LiteralPath (Join-Path $target 'web/index.html') -PathType Leaf) -and
+        (Test-Path -LiteralPath (Join-Path $target 'migrations/sqlite') -PathType Container)) {
         Write-Output "WeKnora runtime is already installed at $target"
         return
     }
@@ -37,10 +42,13 @@ if ((Get-FileHash -LiteralPath $inputZip -Algorithm SHA256).Hash -ne $expected) 
     throw "Archive did not match the pinned SHA-256: $inputZip"
 }
 Expand-Archive -LiteralPath $inputZip -DestinationPath $staging
-foreach ($path in @('WeKnora-lite.exe','SCHANORA-COMPANY-ACCOUNTS','web/index.html','config/config.yaml','migrations/sqlite')) {
+foreach ($path in @('WeKnora-lite.exe','SCHANORA-COMPANY-ACCOUNTS','SCHANORA-RELEASE','web/index.html','config/config.yaml','migrations/sqlite')) {
     if (-not (Test-Path -LiteralPath (Join-Path $staging $path))) {
         throw "Missing runtime component: $path"
     }
+}
+if ((Get-Content -LiteralPath (Join-Path $staging 'SCHANORA-RELEASE') -Raw).Trim() -ne '0.9.0') {
+    throw 'Runtime revision does not match Schanora 0.9.0.'
 }
 if (Test-Path -LiteralPath $target) { throw "Runtime appeared during installation: $target" }
 Move-Item -LiteralPath $staging -Destination $target

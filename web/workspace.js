@@ -330,6 +330,11 @@
     if (!Main) throw new Error('工作区启动失败，未找到主面板。');
     const reactRoot = window.ReactDOM.createRoot(app);
     reactRoot.render(window.React.createElement(Main));
+    if (weknora) {
+      const accountMenu = document.querySelector('.account-menu');
+      document.querySelectorAll('[data-account-link]').forEach((link) => accountMenu?.appendChild(link));
+      document.body.classList.add('workspace-ready');
+    }
     connection.textContent = '知识库已连接';
     if (backup) backup.disabled = false;
   }

@@ -37,7 +37,9 @@
     if (method === 'POST' && /^\/api\/v1\/knowledge\/[^/]+\/reparse$/.test(pathname)) return { path: pathname, body };
     if (method === 'GET' && /^\/api\/v1\/chunks\/by-id\/[\w-]+$/.test(pathname)) return { path: pathname };
     if ((match = pathname.match(/^\/api\/v1\/sessions\/([^/]+)\/messages$/))) {
-      if (method !== 'POST') return { path: `/api/v1/messages/${match[1]}/load${query}` };
+      if (method === 'GET') return { path: `/api/v1/messages/${match[1]}/load${query}` };
+      if (method === 'DELETE') return { path: pathname };
+      if (method !== 'POST') return null;
       if (body.agentId) {
         return {
           path: `/api/v1/agent-chat/${match[1]}`,
@@ -66,6 +68,9 @@
     if (method === 'POST' && pathname.match(/^\/api\/v1\/sessions\/[^/]+\/stop$/)) {
       return { path: pathname, body: { message_id: body.messageId } };
     }
+    if (/^\/api\/v1\/sessions\/[^/]+$/.test(pathname) && ['GET', 'PUT', 'DELETE'].includes(method)) {
+      return { path: pathname, ...(method === 'PUT' ? { body: { title: body.title, description: body.description } } : {}) };
+    }
     if (method === 'PUT' && /^\/api\/v1\/models\/[\w-]+\/credentials$/.test(pathname)) {
       return { path: pathname, body: { api_key: body.apiKey } };
     }
@@ -84,8 +89,10 @@
   }
 
   function reply(path, payload) {
+    const pathname = path.split('?')[0];
     if (!payload || payload.error || payload.success === false || (payload.code !== undefined && payload.code !== 0)) {
-      const message = payload?.error?.message || payload?.message || payload?.msg || payload?.error || '知识库请求失败';
+      const message = [payload?.error?.message, payload?.message, payload?.msg, payload?.error]
+        .find((value) => typeof value === 'string' && value.trim()) || '知识库请求失败';
       return { code: payload?.error?.code || 'WEKNORA_ERROR', message, requestId: payload?.request_id };
     }
     let data = camel(Object.hasOwn(payload, 'data') ? payload.data : payload);
@@ -94,16 +101,11 @@
       data = (Array.isArray(data) ? data : data?.items || []).filter((model) => model.type === 'Embedding');
     }
     if (path === '/api/v1/search') data = { items: data, meta: camel(payload.meta) };
-    if (path === '/api/v1/agents') {
+    if (pathname === '/api/v1/agents') {
       const disabled = new Set(Array.isArray(payload.disabled_own_agent_ids) ? payload.disabled_own_agent_ids : []);
       data = (Array.isArray(data) ? data : [])
         .filter((agent) => agent?.id && agent.config?.agentMode === 'smart-reasoning' && !disabled.has(agent.id))
-        .map(({ id, name, config }) => ({
-          id, name: name || id,
-          mcpMode: config.mcpSelectionMode || 'all',
-          mcpIds: config.mcpServices || [],
-          modelConfigured: !!config.modelId,
-        }));
+        .map(agentSummary);
     }
     if (path === '/api/v1/mcp-services') {
       data = (Array.isArray(data) ? data : [])
@@ -129,5 +131,76 @@
     return token ? { ...input, Authorization: 'Bearer ' + token } : input;
   }
 
-  window.__SCHANORA_WEKNORA__ = { route, reply, headers, camel };
+  function agentSummary({ id, name, description, isBuiltin, config }) {
+    const fallback = isBuiltin === true && [
+      'builtin-schanora-procedure', 'builtin-schanora-revision', 'builtin-schanora-troubleshooting',
+      'builtin-schanora-quality', 'builtin-schanora-knowledge',
+    ].includes(id);
+    return {
+      id, name: name || id, description: description || '', isBuiltin: isBuiltin === true,
+      mcpMode: config.mcpSelectionMode || 'all',
+      mcpIds: Array.isArray(config.mcpServices) ? config.mcpServices : [],
+      modelConfigured: !!config.modelId, modelId: config.modelId || '',
+      rerankModelId: config.rerankModelId || '', usesWorkspaceModelFallback: fallback,
+      requiresRerank: !fallback && config.kbSelectionMode !== 'none'
+        && (config.allowedTools == null || config.allowedTools.some((name) => ['search_knowledge', 'knowledge_search'].includes(name))),
+    };
+  }
+
+  // Keep the native config verbatim: recursively translating keys would damage
+  // template variables and nested MCP/tool settings when saving just one model.
+  async function configureAgentModel(agentId, modelId, rerankModelId) {
+    if (typeof agentId !== 'string' || !/^[\w-]+$/.test(agentId) || typeof modelId !== 'string' || !modelId.trim()) {
+      throw new Error('请选择智能体和对话模型。');
+    }
+    if (rerankModelId !== undefined && (typeof rerankModelId !== 'string' || !rerankModelId.trim())) {
+      throw new Error('请选择重排模型。');
+    }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    const path = '/api/v1/agents/' + encodeURIComponent(agentId);
+    const read = async (method, body) => {
+      const response = await fetch(path, {
+        method, headers: headers({ Accept: 'application/json', 'Content-Type': 'application/json' }),
+        ...(body ? { body: JSON.stringify(body) } : {}), signal: controller.signal, credentials: 'omit',
+      });
+      const payload = await response.json().catch(() => null);
+      const envelope = reply(path, payload);
+      if (!response.ok || envelope.code !== 0) {
+        const message = response.status === 403 ? '当前账号无权配置这个智能体，请联系管理员。'
+          : response.status === 401 ? '登录已过期，请重新登录后配置智能体。'
+            : envelope.message || `智能体配置失败（HTTP ${response.status}）`;
+        const error = new Error(message);
+        error.code = 'AGENT_CONFIG_FAILED';
+        error.status = response.status;
+        throw error;
+      }
+      return payload.data;
+    };
+    try {
+      const agent = await read('GET');
+      if (agent?.id !== agentId || !agent.config || typeof agent.config !== 'object' || Array.isArray(agent.config)) {
+        throw new Error('未能读取完整智能体配置，请刷新后重试。');
+      }
+      const updated = await read('PUT', {
+        name: agent.name, description: agent.description || '', avatar: agent.avatar || '',
+        config: {
+          ...agent.config, model_id: modelId.trim(),
+          ...(rerankModelId !== undefined ? { rerank_model_id: rerankModelId.trim() } : {}),
+        },
+      });
+      if (updated?.id !== agentId || updated.config?.model_id !== modelId.trim()
+        || (rerankModelId !== undefined && updated.config?.rerank_model_id !== rerankModelId.trim())) {
+        throw new Error('服务未确认模型配置，请刷新后核对。');
+      }
+      return agentSummary(camel(updated));
+    } catch (error) {
+      if (error.name === 'AbortError') throw new Error('配置请求超时，请刷新智能体列表核对后重试。');
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  window.__SCHANORA_WEKNORA__ = { route, reply, headers, camel, configureAgentModel };
 })();

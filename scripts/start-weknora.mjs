@@ -24,7 +24,7 @@ const { values } = parseArgs({
 });
 const version = '0.9.0';
 if (values.demo && values.root) throw new Error('--demo 与 --root 不能一起使用');
-const bundledRuntime = fileURLToPath(new URL('../runtime/weknora-0.9.0-company-accounts', import.meta.url));
+const bundledRuntime = fileURLToPath(new URL('../runtime/weknora-0.9.0-schanora-0.9.0', import.meta.url));
 const runtime = path.resolve(values.runtime || process.env.SCHANORA_WEKNORA_DIR || bundledRuntime);
 const binary = path.join(runtime, process.platform === 'win32' ? 'WeKnora-lite.exe' : 'WeKnora-lite');
 const web = path.join(runtime, 'web');
@@ -32,6 +32,10 @@ for (const file of [binary, path.join(runtime, 'SCHANORA-COMPANY-ACCOUNTS'), pat
   await access(file).catch(() => {
     throw new Error(`缺少 ${file}。请按 README 准备 WeKnora ${version} Lite。`);
   });
+}
+const runtimeRevision = await readFile(path.join(runtime, 'SCHANORA-RELEASE'), 'utf8').catch(() => '');
+if (runtimeRevision.trim() !== '0.9.0') {
+  throw new Error('当前内核缺少 Schanora 0.9.0 的工程智能体支持。请重新运行 scripts/install-weknora.ps1 安装配套运行时；原数据目录保持不变。');
 }
 const workbench = path.join(web, 'schanora');
 await mkdir(workbench, { recursive: true });

@@ -112,3 +112,34 @@ body { margin: 0; min-width: 0; }
 .account-menu [hidden] { display: none; }
 .account-menu .account-theme { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
 .account-theme select { font: inherit; color: inherit; background: var(--workspace-surface); border: 1px solid var(--workspace-line); border-radius: 6px; padding: 4px 6px; }
+
+/* The signed-in workbench owns navigation; keep a single app header. */
+.workspace-ready > .workspace-bar { display: none; }
+.workspace-ready #app { max-width: 1680px; padding: 12px; }
+.workspace-ready #app > .sch-root { min-height: calc(100dvh - 24px); }
+.workspace-ready #app .sch-top { min-height: 62px; }
+.workspace-ready #app .sch-chat-side { width: 218px; padding: 14px 10px; }
+.workspace-ready #app .sch-thread { padding: 24px clamp(16px, 3vw, 42px); gap: 24px; }
+.workspace-ready #app .sch-msg { max-width: min(760px, 94%); }
+.workspace-ready #app .sch-bubble { font-size: 14px; line-height: 1.8; padding: 14px 18px; }
+.workspace-ready #app .sch-msg-who { font-size: 12px; }
+.workspace-ready #app .sch-chat-head { min-height: 48px; padding-inline: 18px; }
+.workspace-ready #app .sch-chat-title { font-size: 13px; }
+.workspace-ready #app .sch-sess-title { font-size: 13px; }
+.workspace-ready #app .sch-composer.native { padding: 12px 20px 16px; }
+.account-menu a { padding: 8px 10px; font-size: 13px; color: var(--workspace-green); text-decoration: none; border-radius: 6px; }
+.account-menu a:hover { background: var(--workspace-subtle); }
+@media (max-width: 680px) {
+  .workspace-ready #app { padding: 0; }
+  .workspace-ready #app > .sch-root { min-height: 100dvh; }
+  .workspace-ready #app .sch-thread { padding: 16px 12px; }
+  .workspace-ready #app .sch-composer.native { padding: 10px 12px; }
+  .workspace-ready #app .sch-bubble { padding: 10px 12px; }
+  .workspace-ready #app .sch-top { grid-template-columns: 1fr auto; height: auto; padding: 10px 12px 6px; row-gap: 8px; }
+  .workspace-ready #app .sch-top-brand { grid-column: 1; grid-row: 1; padding: 0; }
+  .workspace-ready #app .sch-main-actions { grid-column: 2; grid-row: 1; }
+  .workspace-ready #app .sch-tabs { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-ready *, .workspace-ready *::before, .workspace-ready *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}

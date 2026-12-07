@@ -112,6 +112,25 @@ function createSchanoraClient(React) {
       'search.rerank.error': 'rerank 异常，已按召回顺序返回',
 
       'chat.sessions': '会话',
+      'chat.sessions.search': '搜索会话标题',
+      'chat.sessions.noMatch': '没有匹配的会话',
+      'chat.export': '导出会话',
+      'chat.rename': '重命名',
+      'chat.rename.save': '保存标题',
+      'chat.rename.cancel': '取消',
+      'chat.copy': '复制',
+      'chat.copied': '已复制',
+      'chat.copy.failed': '复制失败，请手动选择文本复制。',
+      'chat.latest': '回到最新消息',
+      'chat.tasks.title': '今天要解决什么工程问题？',
+      'chat.tasks.hint': '直接提问，或选一个任务开始。资料范围默认自动选择。',
+      'chat.tasks.templates': '工程任务',
+      'chat.tasks.ready': '填写问题后发送',
+      'chat.tasks.use': '使用提问模板',
+      'chat.tasks.leave': '普通问答',
+      'chat.tasks.configure': '请先配置此智能体的模型。',
+      'chat.tasks.draft': '输入框中已有草稿；发送或清空后可使用模板。',
+      'chat.agent.description': '根据当前智能体配置检索资料并回答。',
       'chat.new': '新会话',
       'chat.untitled': '未命名会话',
       'chat.pick': '选择会话',
@@ -869,6 +888,25 @@ function createSchanoraClient(React) {
       'search.rerank.error': 'rerank failed; recall order returned as-is',
 
       'chat.sessions': 'Sessions',
+      'chat.sessions.search': 'Search conversation titles',
+      'chat.sessions.noMatch': 'No matching conversations',
+      'chat.export': 'Export conversation',
+      'chat.rename': 'Rename',
+      'chat.rename.save': 'Save title',
+      'chat.rename.cancel': 'Cancel',
+      'chat.copy': 'Copy',
+      'chat.copied': 'Copied',
+      'chat.copy.failed': 'Copy failed. Select and copy the text manually.',
+      'chat.latest': 'Back to latest message',
+      'chat.tasks.title': 'What engineering problem are you working on?',
+      'chat.tasks.hint': 'Ask a question or start with a task. Source selection is automatic.',
+      'chat.tasks.templates': 'Engineering tasks',
+      'chat.tasks.ready': 'Complete the question, then send',
+      'chat.tasks.use': 'Use starter prompt',
+      'chat.tasks.leave': 'General Q&A',
+      'chat.tasks.configure': 'Configure a model for this agent first.',
+      'chat.tasks.draft': 'You have a draft. Send or clear it before using a template.',
+      'chat.agent.description': 'Retrieve sources and answer using this agent’s configuration.',
       'chat.new': 'New session',
       'chat.untitled': 'Untitled session',
       'chat.pick': 'Session',
@@ -2029,6 +2067,28 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-tokens{
 .sch-thread{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;
   gap:14px;scrollbar-width:thin}
 .sch-chat-idle{margin:auto;text-align:center;max-width:400px;padding:18px}
+.sch-chat-idle.sch-start{width:100%;max-width:700px;text-align:left;padding:24px 20px}
+.sch-start h2{font-size:21px;line-height:1.4;margin:0 0 8px;color:var(--sch-text)}
+.sch-start p{font-size:13px;line-height:1.7;color:var(--sch-text-2);margin:0 0 22px}
+.sch-task-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sch-task{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;padding:14px;
+  border:1px solid var(--sch-border);border-radius:12px;background:var(--sch-bg);color:var(--sch-text);font:inherit;cursor:pointer}
+.sch-task:hover:not(:disabled),.sch-task[aria-pressed=true]{border-color:var(--sch-green);background:var(--sch-green-tint)}
+.sch-task strong{font-size:13px;font-weight:600}
+.sch-task span{font-size:12px;line-height:1.6;color:var(--sch-text-2)}
+.sch-task:disabled{opacity:.6;cursor:default}
+.sch-task-context{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;margin-bottom:8px;
+  border-left:3px solid var(--sch-green);background:var(--sch-green-tint);border-radius:6px}
+.sch-task-context div{flex:1;min-width:0;font-size:12px;line-height:1.6}
+.sch-task-context strong{display:block;font-size:13px}
+.sch-session-search{margin:10px 0 2px;flex:none}
+.sch-session-search input{width:100%;min-width:0}
+.sch-chat-head-actions{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.sch-session-rename{display:flex;gap:6px;flex:1;min-width:0;flex-wrap:wrap}
+.sch-session-rename input{flex:1;min-width:100px}
+.sch-latest{align-self:center;margin:0 0 8px}
+.sch-msg-who{flex-wrap:wrap}
+@media (max-width:680px){.sch-task-grid{grid-template-columns:1fr}.sch-chat-idle.sch-start{padding:18px 4px}.sch-chat-head{flex-wrap:wrap}}
 .sch-msg{display:flex;flex-direction:column;gap:5px;max-width:min(560px,92%)}
 .sch-msg.user{align-self:flex-end;align-items:flex-end}
 .sch-msg-who{font-size:10.5px;color:var(--sch-text-3);display:flex;gap:8px;align-items:center}
@@ -2609,6 +2669,7 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
     if (!id && !content) return null;
     return {
       id: id || `hit-${String(raw.knowledgeId || '')}-${raw.chunkIndex ?? 0}`,
+      chunkId: String(raw.chunkId || raw.id || ''),
       content,
       title: String(raw.knowledgeTitle || raw.knowledgeFilename || ''),
       fileName: String(raw.knowledgeFilename || ''),
@@ -2693,6 +2754,7 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
       failedTools: namesByResult(false),
       isFallback: WEKNORA && raw.isFallback,
       pending,
+      incomplete: role === 'assistant' && raw.isCompleted === false,
       sessionId,
       createdAt: raw.createdAt || null,
       streaming: false,
@@ -7321,8 +7383,10 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
       const link = document.createElement('a');
       link.href = url;
       link.download = 'schanora-sources.md';
+      document.body.appendChild(link);
       link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
     };
     return h(
       'div',
@@ -8420,6 +8484,13 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
 
   function QaView({ t, settings, kbs, snap, store, notify, hostQuote, onQuoteUsed, settingsOpen, onOpenSettings }) {
     const [sessions, setSessions] = useState(null);
+    const [sessionSearch, setSessionSearch] = useState('');
+    const [renaming, setRenaming] = useState(false);
+    const [sessionTitle, setSessionTitle] = useState('');
+    const [savingTitle, setSavingTitle] = useState(false);
+    const [exporting, setExporting] = useState(false);
+    const [awayFromBottom, setAwayFromBottom] = useState(false);
+    const [agentSaving, setAgentSaving] = useState(false);
     const [activeId, setActiveId] = useState(null);
     const [messages, setMessages] = useState([]);
     const [draft, setDraft] = useState('');
@@ -8480,6 +8551,9 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
         || agents?.find((agent) => canUsePlugins(agent, ids));
     const agentId = manualAgentId || (pluginIds.length ? compatibleAgent(pluginIds)?.id || '' : '');
     const pickedAgent = agents?.find((agent) => agent.id === agentId);
+    const pickedScenario = schanoraGetAgentScenario(agentId);
+    const taskScenarios = schanoraAgentScenarios.filter((scenario) => agents?.some((agent) => agent.id === scenario.id));
+    const filteredSessions = schanoraFilterSessions(sessions, sessionSearch);
     const pickedModel = chatModels?.find((model) => model.id === chatModelId);
     const kbListReady = Array.isArray(snap?.kbs?.items);
     const autoScope = nativeQa && selectedScopeIds.length === 0;
@@ -8566,6 +8640,31 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
       });
     };
 
+    const useTask = (scenario) => {
+      if (busy || chatLoading || agentSaving) return;
+      chooseAgent(scenario.id);
+      setToolPanel(null);
+      setOptionsOpen(false);
+      setQuoteSession(null);
+      if (!draft.trim()) setDraft(schanoraAgentStarter(scenario.id));
+      else notify({ tone: 'warn', code: t('chat.tasks.templates'), message: t('chat.tasks.draft') });
+      requestAnimationFrame(() => taRef.current?.focus());
+    };
+
+    const configureAgent = async (modelId) => {
+      if (!pickedAgent || !modelId || busy || agentSaving) return;
+      setAgentSaving(true);
+      try {
+        const updated = await WEKNORA.configureAgentModel(pickedAgent.id, modelId);
+        setAgents((prev) => (prev || []).map((agent) => agent.id === updated.id ? updated : agent));
+        notify({ tone: 'ok', code: t('chat.agent.label'), message: '模型已更新' });
+      } catch (err) {
+        setError({ code: err.code || t('chat.agent.label'), message: err.message });
+      } finally {
+        setAgentSaving(false);
+      }
+    };
+
     const togglePlugin = (id) => {
       const ids = pluginIds.includes(id) ? pluginIds.filter((item) => item !== id) : [...pluginIds, id];
       setPluginChoices((prev) => new Map(prev).set(activeId, ids));
@@ -8614,6 +8713,8 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
 
     useEffect(() => {
       // 切会话：先把上一轮的流收掉，否则它会把内容写进已经换掉的消息列表
+      setRenaming(false);
+      setAwayFromBottom(false);
       if (activeId !== freshRef.current && streamRef.current) {
         streamRef.current.cancel();
         streamRef.current = null;
@@ -8760,6 +8861,7 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
         setSessions((prev) => [created, ...(prev || [])]);
         setActiveId(created.id);
         setMessages([]);
+        setSessionSearch('');
       } catch (err) {
         setError({ code: err.code, message: err.message });
       } finally {
@@ -8769,9 +8871,14 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
 
     const send = async () => {
       const q = draft.trim();
-      if (!q || busy || chatLoading) return;
+      if (!q || busy || chatLoading || agentSaving) return;
       if (agentId && !pickedAgent) {
         setError({ code: t('chat.agent.label'), message: t('chat.agent.unavailable') });
+        return;
+      }
+      if (pickedAgent && !pickedAgent.modelConfigured && !pickedAgent.usesWorkspaceModelFallback) {
+        setToolPanel('agents');
+        setError({ code: t('chat.agent.label'), message: t('chat.tasks.configure') });
         return;
       }
       if (pluginIds.length && (!compatibleAgent(pluginIds)
@@ -8919,6 +9026,7 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
 
       let hasAnswer = false;
       const handlers = {
+        onMessageId: (id) => patchBot(botId, { persistedId: id }),
         onAnswer: (chunk) => {
           if (chunk.trim()) hasAnswer = true;
           bufRef.current.text += chunk;
@@ -8978,6 +9086,65 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
 
     const activeSession = (sessions || []).find((s) => s.id === activeId) || null;
 
+    const renameSession = async (event) => {
+      event.preventDefault();
+      const title = sessionTitle.trim();
+      if (!activeId || !title || savingTitle || busy) return;
+      const id = activeId;
+      setSavingTitle(true);
+      try {
+        const route = '/api/v1/sessions/' + encodeURIComponent(id);
+        const current = await requestJson(baseOf(settings), route, 12000);
+        await sendJson(baseOf(settings), route, { title, description: current.data?.description || '' }, 12000, 'PUT');
+        setSessions((prev) => (prev || []).map((session) => session.id === id ? { ...session, title } : session));
+        setRenaming(false);
+      } catch (err) {
+        setError({ code: err.code, message: err.message });
+      } finally {
+        setSavingTitle(false);
+      }
+    };
+
+    const exportConversation = async () => {
+      if (exporting || busy) return;
+      setExporting(true);
+      try {
+        const history = nativeQa ? await schanoraReadConversationPages(async (before, limit) => {
+          const env = await requestJson(baseOf(settings), '/api/v1/sessions/' + encodeURIComponent(activeId)
+            + '/messages?limit=' + limit + (before ? '&before_time=' + encodeURIComponent(before) : ''), 15000);
+          return toList(env.data).items;
+        }) : messages;
+        const prepared = [];
+        for (const raw of history) {
+          const message = nativeQa ? normalizeMessage(raw, activeId) : raw;
+          if (!message) continue;
+          const live = messages.find((item) => item.id === message.id || item.persistedId === message.id);
+          const refs = [...(message.refs || []), ...(nativeQa ? await api.inlineReferences(settings, message.content, message.refs || []) : [])];
+          prepared.push({ ...message, ...(live ? { stopped: live.stopped, failed: live.failed, failureMessage: live.failureMessage } : {}),
+            refs, content: message.content.replace(KB_TAG, (tag) => {
+              const index = citationIndex(tag, refs);
+              return index ? `[${index}]` : `[引用原文暂不可读取，分块 ID：${tagAttr(tag, 'chunk_id') || '未知'}]`;
+            }) });
+        }
+        const markdown = schanoraConversationMarkdown(activeSession, prepared, Object.fromEntries((agents || []).map((agent) => [agent.id, agent.name])));
+        const url = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = schanoraConversationFilename(activeSession?.title);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      } catch (err) {
+        setError({ code: t('chat.export'), message: err.message });
+      } finally { setExporting(false); }
+    };
+
+    const taskCards = () => h('div', { className: 'sch-task-grid' }, ...taskScenarios.map((scenario) => h('button', {
+      key: scenario.id, type: 'button', className: 'sch-task', disabled: busy || chatLoading || agentSaving,
+      'aria-pressed': agentId === scenario.id, onClick: () => useTask(scenario),
+    }, h('strong', null, scenario.name), h('span', null, scenario.description))));
+
     return h(
       'div',
       { className: 'sch-modbody' },
@@ -9000,22 +9167,27 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
             h(IconPlus, { size: 14 }),
             t('chat.new'),
           ),
+          h('label', { className: 'sch-session-search' }, h('input', {
+            type: 'search', className: 'sch-input', value: sessionSearch,
+            'aria-label': t('chat.sessions.search'), placeholder: t('chat.sessions.search'),
+            onChange: (event) => setSessionSearch(event.target.value),
+          })),
           h('div', { className: 'sch-navgroup', style: { padding: '12px 2px 6px' } }, t('chat.sessions')),
           sessions === null
             ? h('div', { className: 'sch-skel', style: { height: 34, marginTop: 6 } })
-            : sessions.length === 0
-              ? h('div', { className: 'sch-empty-inline' }, '—')
+            : filteredSessions.length === 0
+              ? h('div', { className: 'sch-empty-inline', role: 'status' }, sessionSearch ? t('chat.sessions.noMatch') : '—')
               : h(
                   'div',
                   { className: 'sch-sesslist' },
-                  sessions.map((s) =>
+                  filteredSessions.map((s) =>
                     h(
                       'button',
                       {
                         key: s.id,
                         type: 'button',
                         className: cx('sch-sess', s.id === activeId && 'on'),
-                        disabled: busy,
+                        disabled: busy || savingTitle,
                         onClick: () => setActiveId(s.id),
                         title: s.title || s.id,
                       },
@@ -9031,13 +9203,21 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
           h(
             'header',
             { className: 'sch-chat-head' },
-            h('span', { className: 'sch-chat-title' }, activeSession ? activeSession.title || t('chat.untitled') : t(nativeQa ? 'mod.qa' : 'chat.idle.title')),
+            renaming ? h('form', { className: 'sch-session-rename', onSubmit: renameSession },
+              h('input', { className: 'sch-input', value: sessionTitle, maxLength: 100, autoFocus: true,
+                'aria-label': t('chat.rename'), disabled: savingTitle,
+                onChange: (event) => setSessionTitle(event.target.value),
+                onKeyDown: (event) => { if (event.key === 'Escape') setRenaming(false); },
+              }),
+              h('button', { type: 'submit', className: 'sch-btn sm', disabled: !sessionTitle.trim() || savingTitle }, t('chat.rename.save')),
+              h('button', { type: 'button', className: 'sch-btn sm', disabled: savingTitle, onClick: () => setRenaming(false) }, t('chat.rename.cancel')),
+            ) : h('span', { className: 'sch-chat-title' }, activeSession ? activeSession.title || t('chat.untitled') : t(nativeQa ? 'mod.qa' : 'chat.idle.title')),
             h(
               'select',
               {
                 className: 'sch-chat-pick',
                 value: activeId || '',
-                disabled: busy,
+                disabled: busy || savingTitle,
                 'aria-label': t('chat.pick'),
                 onChange: (e) => {
                   const next = e.target.value;
@@ -9050,6 +9230,13 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
               h('option', { value: '__new' }, `+ ${t('chat.new')}`),
             ),
             settings.mode === 'mock' ? h('span', { className: 'sch-badge plain' }, t('source.mock')) : null,
+            !renaming ? h('div', { className: 'sch-chat-head-actions' },
+              nativeQa && activeId ? h('button', { type: 'button', className: 'sch-btn sm', disabled: busy || chatLoading,
+                onClick: () => { setSessionTitle(activeSession?.title || ''); setRenaming(true); },
+              }, t('chat.rename')) : null,
+              h('button', { type: 'button', className: 'sch-btn sm', disabled: busy || chatLoading || exporting || !messages.length,
+                onClick: exportConversation }, t('chat.export')),
+            ) : null,
           ),
           h(
             'div',
@@ -9060,6 +9247,7 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
               onScroll: (e) => {
                 const el = e.currentTarget;
                 stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+                setAwayFromBottom(!stickRef.current);
               },
             },
             loadingMsgs
@@ -9067,10 +9255,11 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
               : messages.length === 0
                 ? h(
                     'div',
-                    { className: 'sch-chat-idle' },
-                    h('div', { className: 'sch-empty-title' },
-                      t(nativeQa ? 'chat.native.title' : activeSession ? 'chat.empty' : 'chat.idle.title')),
-                    h('div', { className: 'sch-empty-desc' }, t(nativeQa ? 'chat.native.hint' : 'chat.idle.desc')),
+                    { className: cx('sch-chat-idle', nativeQa && 'sch-start') },
+                    h('h2', { className: 'sch-empty-title' },
+                      t(nativeQa ? 'chat.tasks.title' : activeSession ? 'chat.empty' : 'chat.idle.title')),
+                    h('p', { className: 'sch-empty-desc' }, t(nativeQa ? 'chat.tasks.hint' : 'chat.idle.desc')),
+                    nativeQa && agentsEnabled ? taskCards() : null,
                   )
                 : messages.map((m, mi) =>
                     h(
@@ -9083,6 +9272,14 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
                           : m.agentId ? text(t, 'chat.agent.badge', { name: agents?.find((a) => a.id === m.agentId)?.name || t('chat.assistant') })
                             : t('chat.assistant'),
                         m.createdAt ? h('span', { className: 'sch-msg-time' }, fmtDateTime(m.createdAt)) : null,
+                        !m.streaming && m.content?.trim() ? h('button', {
+                          type: 'button', className: 'sch-btn sm', onClick: async () => {
+                            try {
+                              await navigator.clipboard.writeText(m.content);
+                              notify({ tone: 'ok', code: t('chat.copied'), message: '' });
+                            } catch (_error) { notify({ tone: 'warn', code: t('chat.copy'), message: t('chat.copy.failed') }); }
+                          },
+                        }, t('chat.copy')) : null,
                         nativeQa && !m.streaming && m.content?.trim() ? h('button', {
                           type: 'button', className: 'sch-btn sm sch-quote-actions', disabled: busy,
                           onClick: () => attachQuote(messageQuote(t, m, activeSession)),
@@ -9101,9 +9298,19 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
                     ),
                   ),
           ),
+          awayFromBottom ? h('button', { className: 'sch-btn sm sch-latest', type: 'button', onClick: () => {
+            const el = threadRef.current;
+            if (el) el.scrollTop = el.scrollHeight;
+            stickRef.current = true;
+            setAwayFromBottom(false);
+          } }, t('chat.latest')) : null,
           h(
             'div',
             { className: cx('sch-composer', nativeQa && 'native') },
+            pickedAgent ? h('div', { className: 'sch-task-context' },
+              h('div', null, h('strong', null, pickedAgent.name), pickedScenario?.outputHint || pickedAgent.description || t('chat.agent.description')),
+              h('button', { type: 'button', className: 'sch-btn sm', disabled: busy || agentSaving, onClick: () => chooseAgent('') }, t('chat.tasks.leave')),
+            ) : null,
             nativeQa ? h('div', { className: 'sch-qa-toolbar' },
               h('button', {
                 type: 'button',
@@ -9113,19 +9320,21 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
                 'aria-controls': 'sch-qa-options',
                 onClick: () => { setOptionsOpen(!optionsOpen); setToolPanel(null); setQuoteSession(null); },
               }, scopeStatus, optionsOpen ? ' ▴' : ' ▾'),
-              !agentId ? h('select', {
+              !agentId || pickedAgent ? h('select', {
                 id: 'sch-qa-model',
                 className: 'sch-input sch-qa-model',
                 'aria-label': t('chat.model.label'),
-                value: chatModelId,
-                disabled: busy,
-                onChange: (event) => setChatModelId(event.target.value),
+                value: pickedAgent ? pickedAgent.modelId || '' : chatModelId,
+                disabled: busy || agentSaving,
+                onChange: (event) => pickedAgent ? configureAgent(event.target.value) : setChatModelId(event.target.value),
               },
-                h('option', { value: '' }, t('chat.model.auto')),
-                chatModelId && !pickedModel ? h('option', { value: chatModelId, disabled: true }, t('chat.model.unavailable')) : null,
+                h('option', { value: '', disabled: !!pickedAgent }, t('chat.model.auto')),
+                !pickedAgent && chatModelId && !pickedModel ? h('option', { value: chatModelId, disabled: true }, t('chat.model.unavailable')) : null,
+                pickedAgent?.modelId && !chatModels?.some((model) => model.id === pickedAgent.modelId)
+                  ? h('option', { value: pickedAgent.modelId, disabled: true }, t('chat.model.unavailable')) : null,
                 ...(chatModels || []).map((model) => h('option', { key: model.id, value: model.id }, model.displayName)),
               ) : null,
-              !agentId && chatModels?.length === 0 ? h('button', {
+              chatModels?.length === 0 ? h('button', {
                 type: 'button', className: 'sch-btn sm', onClick: onOpenSettings,
               }, t('chat.model.settings')) : null,
               agentsEnabled ? h('button', {
@@ -9172,6 +9381,8 @@ body[data-ds-dark-theme]:not([data-ds-dark-theme='false']) .sch-hit::after{box-s
               agentsError || agents?.length === 0
                 ? h('span', { className: 'sch-composer-note', role: 'status' }, t(agentsError ? 'chat.agent.loadFailed' : 'chat.agent.empty'))
                 : null,
+              pickedAgent ? h('p', { className: 'sch-composer-note' }, pickedAgent.description || t('chat.agent.description')) : null,
+              taskCards(),
             ) : null,
             agentsEnabled && toolPanel === 'plugins' ? h('section', {
               id: 'sch-qa-plugins', className: 'sch-quote-picker', 'aria-label': t('chat.plugins.label'),

@@ -237,10 +237,10 @@ index 1e5394f..a975c7e 100644
  	if err != nil {
  		logger.Errorf(ctx, "register-by-invite: user create failed for %s: %v",
 diff --git a/internal/types/custom_agent.go b/internal/types/custom_agent.go
-index fd0448e..952300d 100644
+index fd0448e..15c325e 100644
 --- a/internal/types/custom_agent.go
 +++ b/internal/types/custom_agent.go
-@@ -32,7 +32,10 @@ const (
+@@ -32,7 +32,12 @@ const (
  	BuiltinSkillInstallerID = "builtin-skill-installer"
  	// BuiltinWeKnoraAssistantID is the built-in assistant that manages
  	// WeKnora itself (documents, parsing, Wiki health) for the signed-in user.
@@ -249,10 +249,12 @@ index fd0448e..952300d 100644
 +	SchanoraProcedureAgentID       = "builtin-schanora-procedure"
 +	SchanoraRevisionAgentID        = "builtin-schanora-revision"
 +	SchanoraTroubleshootingAgentID = "builtin-schanora-troubleshooting"
++	SchanoraQualityAgentID         = "builtin-schanora-quality"
++	SchanoraKnowledgeAgentID       = "builtin-schanora-knowledge"
  )
  
  // GrantsOperationCatalog reports whether agent may run WeKnora management
-@@ -50,13 +53,19 @@ func GrantsProductDocs(agent *CustomAgent) bool {
+@@ -50,13 +55,20 @@ func GrantsProductDocs(agent *CustomAgent) bool {
  }
  
  // UsesWorkspaceModelFallback reports whether a built-in agent runs without
@@ -270,7 +272,8 @@ index fd0448e..952300d 100644
 +	}
 +	switch agent.ID {
 +	case BuiltinWikiFixerID, BuiltinWeKnoraAssistantID,
-+		SchanoraProcedureAgentID, SchanoraRevisionAgentID, SchanoraTroubleshootingAgentID:
++		SchanoraProcedureAgentID, SchanoraRevisionAgentID, SchanoraTroubleshootingAgentID,
++		SchanoraQualityAgentID, SchanoraKnowledgeAgentID:
 +		return true
 +	default:
 +		return false
@@ -278,13 +281,15 @@ index fd0448e..952300d 100644
  }
  
  // RunsInSharedKBWorkspace reports whether a built-in agent opened on one
-@@ -707,6 +716,9 @@ var BuiltinAgentRegistry = map[string]func(uint64) *CustomAgent{}
+@@ -707,6 +719,11 @@ var BuiltinAgentRegistry = map[string]func(uint64) *CustomAgent{}
  // fully usable via GetAgentByID because the YAML entries still register them in
  // BuiltinAgentRegistry.
  var builtinAgentIDsOrdered = []string{
 +	SchanoraProcedureAgentID,
 +	SchanoraRevisionAgentID,
 +	SchanoraTroubleshootingAgentID,
++	SchanoraQualityAgentID,
++	SchanoraKnowledgeAgentID,
  	BuiltinQuickAnswerID,
  	BuiltinSmartReasoningID,
  	BuiltinWikiResearcherID,

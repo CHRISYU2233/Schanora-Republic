@@ -1,6 +1,6 @@
 {
   "name": "schanora-dsh-client",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Schanora 本地工程知识库，支持浏览器与 DeepSeek Harness",
   "license": "MIT",
@@ -33,6 +33,7 @@
     "web": "node scripts/start-weknora.mjs",
     "web:legacy": "node scripts/local-server.mjs --web",
     "seed:local": "node scripts/seed-local.mjs",
-    "verify:local": "node scripts/verify-local.mjs"
+    "verify:local": "node scripts/verify-local.mjs",
+    "verify:browser": "node scripts/verify-browser.mjs"
   }
 }

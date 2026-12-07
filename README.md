@@ -6,7 +6,9 @@ Schanora 是面向舍弗勒工程团队的知识库工作台。用浏览器管�
 
 [快速安装](#1-安装并打开浏览器) · [配置模型](#2-配置模型并建库) · [导入 OneDrive 资料](#3-导入-onedrive-资料) · [问答与 Wiki](#4-检索问答与-wiki) · [智能体](#41-使用和配置智能体) · [对话插件](#42-在对话里运行内置插件) · [接入 Copilot](#5-接入-github-copilot-与其它-ai-客户端) · [交给 AI 部署](#7-交给-ai-工具部署)
 
-![Schanora 问答界面。可以在输入框上方选资料范围和模型，并从回答展开引用](docs/images/schanora-qa.png)
+![Schanora 工程任务工作台，直接提问或选择五种工程任务](docs/images/schanora-tasks.png)
+
+**当前正式版 v0.9.0（2026-12-07）**。这一版新增工程任务模板、会话搜索与重命名、完整会话导出，以及在问答中为智能体配置对话模型。五个内置工程助手都能使用工作区模型。安装时请使用本版配套运行时。
 
 ## 1 安装并打开浏览器
 
@@ -22,13 +24,25 @@ powershell.exe -NoProfile -File .\scripts\install-weknora.ps1
 .\open-schanora.cmd
 ```
 
-也可以从 [最新正式版](https://github.com/CHRISYU2233/Schanora-Republic/releases/latest) 下载 `Schanora-Republic-v0.8.0.zip`。解压后进入包含 `open-schanora.cmd` 的目录，执行上面的安装和启动命令。若网络要求先手动下载，打开 [Windows x64 运行时 Release](https://github.com/CHRISYU2233/Schanora-Republic/releases/tag/weknora-lite-0.9.0-company-accounts-win-x64) 获取 ZIP，再传入文件路径。
+也可以从 [最新正式版](https://github.com/CHRISYU2233/Schanora-Republic/releases/latest) 下载 `Schanora-Republic-v0.9.0.zip`。解压后进入包含 `open-schanora.cmd` 的目录，执行上面的安装和启动命令。若网络要求先手动下载，在 [v0.9.0 正式版](https://github.com/CHRISYU2233/Schanora-Republic/releases/tag/v0.9.0) 下载配套运行时 `Schanora-Runtime-v0.9.0-win-x64.zip`，再传入文件路径。
+
+若 `powershell.exe` 提示本机禁止运行脚本，可在公司批准运行本地脚本的 PowerShell 终端执行 `& .\scripts\install-weknora.ps1`。Windows PowerShell 与 PowerShell 7 的执行策略可能不同；受管理策略限制时由 IT 核实。发布包已在本机允许脚本的 PowerShell 7 环境验证安装。
 
 ```powershell
-powershell.exe -NoProfile -File .\scripts\install-weknora.ps1 -Archive "D:\Downloads\Schanora-WeKnora-Lite-0.9.0-company-accounts-win-x64.zip"
+powershell.exe -NoProfile -File .\scripts\install-weknora.ps1 -Archive "D:\Downloads\Schanora-Runtime-v0.9.0-win-x64.zip"
 ```
 
 下次可以直接双击 `open-schanora.cmd`。启动成功后会打开 [本机 Schanora 工作台](http://127.0.0.1:8080/schanora/workspace.html)。使用期间保留启动窗口。按 Ctrl+C 停止服务。
+
+### 从 v0.8.0 升级
+
+1. 停止旧服务，按第 6 节备份原数据目录，记录原来是否指定了 `--root`。
+2. 下载并解压 v0.9.0 到新目录；Git 用户可在没有未提交修改的工作副本中更新到 `v0.9.0` 标签。
+3. 运行 `scripts/install-weknora.ps1`。新版内核放在 `runtime/weknora-0.9.0-schanora-0.9.0`，与旧运行时分开；只更新前端文件不会增加内核固定名单中的智能体。
+4. 双击 `open-schanora.cmd`，或用原来的 `--root` 启动。默认数据目录继续使用 `%USERPROFILE%\Schanora\weknora-0.9.0`。确认原账号、知识库及模型仍可使用，并在问答页看到五个工程任务。
+5. 需要回滚时，停止新服务，用旧版目录和备份的数据启动。不要同时启动两套服务写入同一个数据目录。
+
+应用版本 `0.9.0` 与底座 WeKnora `v0.9.0` 分别管理。本版在固定底座上增加 Schanora 功能，并未自动追随上游更新。
 
 ### 首次开通与再次登录
 
@@ -63,7 +77,7 @@ node scripts/approve-account.mjs --email "employee@mail.schaeffler.com"
 <details>
 <summary>从官方源码构建 Windows x64 运行时</summary>
 
-固定上游提交为 `f17ee8a8da901bd658a4cb25f40b5fd41adbfdd7`。需要 Go 1.26、MinGW-w64 POSIX/UCRT、Node.js 和 npm。从 Schanora 仓库根目录开始。运行时目录应包含 `WeKnora-lite.exe`、`SCHANORA-COMPANY-ACCOUNTS`、`web/index.html`、`config/config.yaml` 和 `migrations/sqlite/`。建议选择不含空格的构建路径，便于配置 CGO。
+固定上游提交为 `f17ee8a8da901bd658a4cb25f40b5fd41adbfdd7`。需要 Go 1.26、MinGW-w64 POSIX/UCRT、Node.js 和 npm。从 Schanora 仓库根目录开始。运行时目录应包含 `WeKnora-lite.exe`、`SCHANORA-COMPANY-ACCOUNTS`、`SCHANORA-RELEASE`、`web/index.html`、`config/config.yaml` 和 `migrations/sqlite/`。建议选择不含空格的构建路径，便于配置 CGO。
 
 ```powershell
 $patch = (Resolve-Path .\patches\weknora-company-accounts.patch).Path
@@ -85,6 +99,7 @@ $auth = "github.com/Tencent/WeKnora/internal/application/service"
 go build -tags sqlite_fts5 -ldflags "-s -w -X ${prefix}.Version=0.9.0 -X ${prefix}.Edition=lite -X ${prefix}.CommitID=f17ee8a8da901bd658a4cb25f40b5fd41adbfdd7 -X ${auth}.SchanoraAccounts=on" -o WeKnora-lite.exe ./cmd/server
 if ($LASTEXITCODE -ne 0) { throw "WeKnora runtime build failed" }
 Set-Content -Encoding ascii .\SCHANORA-COMPANY-ACCOUNTS "0.9.0"
+Set-Content -Encoding ascii .\SCHANORA-RELEASE "0.9.0"
 npm.cmd --prefix frontend ci
 npm.cmd --prefix frontend run build
 Copy-Item frontend/dist web -Recurse
@@ -176,6 +191,10 @@ try {
 | 根据资料提问 | 「问答」直接输入后按 Enter。默认检索当前账号可用的全部库，点击资料范围可缩小。Shift+Enter 换行 |
 | 切换生成模型 | 输入框上方「模型 · 自动」下拉。仅显示已配置的对话模型 |
 | 使用专业智能体 | 在问答输入框上方点「智能体」，选择本次会话的任务配置 |
+| 从具体任务开始 | 新会话点击工艺规程、版本核对、故障排查、质量分析或资料整理，填入可编辑模板后再发送 |
+| 查找或重命名会话 | 左侧搜索会话标题；当前会话右上角「重命名」，填写后保存。窄屏使用会话下拉切换 |
+| 导出整个会话 | 右上角「导出会话」下载 Markdown，按分页读取历史，附上可读取的原文、文档及分块 ID；生成中暂不可导出 |
+| 复制回答或回到末尾 | 消息旁「复制」；向上翻阅后可点「回到最新消息」 |
 | 运行插件 | 点输入框上方「插件」，运行内置工程工具，或给当前问题选取一个已经接入的 MCP 插件 |
 | 引用当前或历史对话 | 在消息上点击「引用」。也可在输入框旁点「添加引用 → 历史对话」，选择会话和消息 |
 | 指定知识库原文 | 在回答的来源卡片点「引用此段」，或用「添加引用 → 知识库原文」检索并选择片段 |
@@ -188,28 +207,38 @@ try {
 
 添加引用后，检查输入框上方的引用条，再输入本轮问题。引用可在发送前移除，每轮最多四条。所选内容作为本轮上下文交给模型。使用「直接问模型」时也会发送这些手动引用，自动知识库检索保持关闭。
 
+![会话搜索、重命名和完整导出，回答保留原文引用](docs/images/schanora-conversation.png)
+
+导出会话会从服务读取全部历史页，并补全智能体内联引用的原文。暂时无法读取的引用会保留分块标识和提示；未完成的服务记录会标注状态。导出上限为 100 页、每页 200 条，超过上限会明确报错，不会把截断结果当成完整记录。会话标题搜索覆盖本次加载的会话列表，不是消息正文全文检索。
+
+<img src="docs/images/schanora-mobile.png" alt="窄屏深色问答，三个导航入口保持可见" width="300">
+
 ![Schanora 问答输入框上方显示已选中的知识库原文引用](docs/images/schanora-quote.png)
 
 内置会话提示词把助手身份设为 **Schanora，面向舍弗勒工程团队的知识库助手**。对话模型是设置中添加的服务商模型。已有会话消息保留。自定义智能体可在管理控制台独立编辑身份提示词。
 
 ### 4.1 使用和配置智能体
 
-智能体将任务提示词、模型、知识库范围和允许调用的工具配置在一起。安装后已包含三种面向工程部的智能体。
+智能体将任务提示词、模型、知识库范围和允许调用的工具配置在一起。安装后已包含五种面向工程部的智能体。新会话的任务卡会选择对应智能体并填入模板，**不会自动发送**。将 `【…】` 替换成实际信息后提交。已有草稿时切换任务会保留草稿，避免覆盖你的输入。
 
 | 内置智能体 | 准备的资料 | 提问示例 |
 | --- | --- | --- |
 | 工艺规程助手 | 作业指导书、工艺卡、检验规程 | 查找 SCN-7781 在工位 OP30 的试验扭矩及验收条件，按文档版本和章节列出处 |
 | 图纸与版本核对 | 已完成解析的图纸说明、BOM 或工程变更单 | 对照 SCN-7781 的 B 版与 C 版，逐项列出旧值、新值、受影响对象和原文 |
 | 设备故障排查 | 设备型号、维修手册、故障码与历史记录 | 设备 X 出现 E-103 时，手册建议先核对什么？给出检查前提、判据和出处 |
+| 质量问题分析 | 缺陷记录、检验数据、批次和过程记录 | 整理某批次异常的事实、原因假设、支持与反对证据及验证计划，不补造根因或改善结果 |
+| 工程资料整理 | 已入库的规程、报告、技术说明 | 将指定范围整理为含术语、适用条件、来源与待补内容的 Markdown 知识条目草稿 |
 
-1. 在「头像 → 设置」配置支持工具调用的对话模型。需要查库的任务还需配置 Embedding 和 Rerank，上传资料并等解析完成。
-2. 打开「问答」，点击输入框上方「智能体」，选择对应助手。智能体使用其绑定模型或工作区默认对话模型。要缩小范围，点「资料范围」并选中具体的库。
-3. 发送包含料号、设备型号、工序或明确版本的问题。查看回答的原文引用及「已调用工具」。切回「知识库问答」可恢复普通问答。
+1. 在「头像 → 设置」配置支持工具调用的对话模型。需要向量检索的任务还需配置 Embedding，上传资料并等解析完成。五个内置工程助手允许未配置 Rerank 时使用基础检索；配置 Rerank 后可改善候选排序。自定义智能体按其内核配置要求准备模型。
+2. 打开「问答」，点任务卡或输入框上方「智能体」。上下文提示条会显示当前任务及输出内容。智能体使用其绑定模型或工作区默认对话模型；输入框上方的模型下拉可以**为当前智能体保存**指定对话模型，此修改影响之后使用该智能体的会话，保留其原有提示词、工具及资料范围。要恢复继承默认模型，在「管理智能体」清除单独绑定。资料范围默认沿用智能体配置，也可指定具体库。
+3. 发送包含料号、设备型号、工序或明确版本的问题。查看回答的原文引用及「已调用工具」。点任务提示条右侧「普通问答」即可退出智能体。
 4. 要创建自己的智能体，从同一面板点「管理智能体」。在管理页新建并选择「智能推理」，指定对话模型、资料范围和任务要求。需要查库时启用知识检索、阅读原文所需工具。若要调用外部 MCP，按下节关联服务。保存后回到问答重新打开工具面板。
 
 ![Schanora 智能体入口位于问答输入框上方，可直接选择工程助手](docs/images/schanora-agents.png)
 
-三种工程助手使用原生的检索、读文档和列文档工具，默认关闭联网和 MCP。图纸核对依赖入库后的文字与表格内容。几何、公差标注和发布状态须以原件或对应发布系统核对。 [内核智能体与工具说明](https://github.com/Tencent/WeKnora/blob/v0.9.0/website-docs/03-features/07-agent.md)
+五种工程助手使用原生的检索、读文档和列文档工具，默认关闭联网和 MCP。质量分析会区分事实、假设与未验证结论；资料整理输出可审核草稿，不自动发布 Wiki。图纸核对依赖入库后的文字与表格内容，几何变化仍需核对原图。 [内核智能体与工具说明](https://github.com/Tencent/WeKnora/blob/v0.9.0/website-docs/03-features/07-agent.md)
+
+升级保留已经保存过的智能体配置；新模板不会覆盖你改过的提示词。若要采用本版强化的取证规范，可在「管理智能体」将对应 `config/schanora-builtin-agents.yaml` 的提示词更新到原助手，保留你的模型与范围设置。
 
 ### 4.2 在对话里运行内置插件
 
@@ -250,7 +279,7 @@ try {
 
 ### 创建并验证 MCP 端点
 
-1. 打开工作台顶栏「连接 AI」。在 MCP 管理页创建一个端点，选定可用的知识库。
+1. 打开右上角「头像 → 连接 AI」。在 MCP 管理页创建一个端点，选定可用的知识库。
 2. 建议给日常工程查询启用 `list_knowledge_bases`、`search_knowledge`、`grep_chunks` 和 `read_document`。Wiki 可按需开放。需要从 AI 客户端调用 Schanora 内核生成完整回答时，再启用 `ask`，并为端点绑定默认智能体。
 3. 保存端点，复制完整 URL 和创建时显示的 MCP Token。URL 形如 `http://127.0.0.1:8080/mcp/实际端点ID`。
 4. 在同一台电脑运行以下验证。脚本会完成握手、读取工具并实际调用列库工具。
@@ -320,7 +349,7 @@ node scripts/check-mcp.mjs --url $mcpUrl
 在仓库根目录获取当前内核 EXE 的哈希及签名状态。请将输出、GitHub Release 链接、最新事件时间和规则 ID、父进程路径及启动命令一起提供给 IT。
 
 ```powershell
-$exePath = '.\runtime\weknora-0.9.0-company-accounts\WeKnora-lite.exe'
+$exePath = '.\runtime\weknora-0.9.0-schanora-0.9.0\WeKnora-lite.exe'
 Get-FileHash -Algorithm SHA256 -LiteralPath $exePath
 Get-AuthenticodeSignature -LiteralPath $exePath | Select-Object Status, StatusMessage
 ```
@@ -339,7 +368,7 @@ DeepSeek Harness 可用 `node scripts/install-dsh.mjs --profile desktop` 预检�
 将仓库链接和下面的任务一并交给能运行本机终端的 AI 工具。登录及凭据步骤在对应的本机界面完成。
 
 ```text
-请部署 CHRISYU2233/Schanora-Republic 的 main，严格依据仓库 README。
+请部署 CHRISYU2233/Schanora-Republic 的 v0.9.0 正式版，严格依据该标签的 README。
 1. 核对 Windows 架构、Node.js 版本、监听端口和旧数据目录。保留已有部署的数据。
 2. 在一个干净的 Windows x64 checkout 安装发布的运行时。先用 --demo 启动独立端口，
    检查 /health 和浏览器登录页。实际开通时请管理员用 scripts/approve-account.mjs
@@ -360,6 +389,12 @@ node scripts/build-client.mjs
 node --test test/*.test.mjs
 node scripts/check-bundle.mjs
 node scripts/check-design.mjs
+node scripts/verify-browser.mjs
+node scripts/pack.mjs
 ```
 
 Windows 验证覆盖运行时解包、工作邮箱校验、浏览器登录、浅色与深色切换、跟随系统、主题刷新保留、模型切换、自动范围、对话与原文引用、工程助手、内置插件、在对话中实际调用 MCP、OneDrive 同步目录入库及去重，以及向客户端提供 MCP。界面截图使用合成邮箱、工程资料和测试模型。
+
+`verify-browser.mjs` 需要已安装本版 Windows x64 运行时及 Microsoft Edge，使用独立临时数据目录和浏览器配置文件，端口为 18080、18081。模型与外部 MCP 使用本机测试服务，不调用收费 API；测试结束关闭本次进程。截图路径打印在日志首行。测试证明调用链与界面行为，真实工程答案质量需使用公司模型和资料另行验收。
+
+`pack.mjs` 输出 `dist/Schanora-Republic-v0.9.0.zip` 和 `.sha256`；压缩包中的 `PACKAGE-MANIFEST.json` 包含逐文件校验值。打包会检查启动文件与 README 图片是否齐全，并排除运行时、数据库、密钥文件及缓存。运行时 ZIP 与源码部署包在同一 Release 下载。
